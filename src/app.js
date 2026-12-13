@@ -4,6 +4,7 @@ const express = require('express');
 const { failed } = require('./utils/response');
 const errorHandler = require('./middleware/errorHandler');
 const users = require('./api/users');
+const documents = require('./api/documents');
 const authentications = require('./api/authentications');
 const companies = require('./api/companies');
 const categories = require('./api/categories');
@@ -17,6 +18,7 @@ const app = express();
 app.use(express.json());
 
 app.use(users);
+app.use(documents);
 app.use(authentications);
 app.use(companies);
 app.use(categories);

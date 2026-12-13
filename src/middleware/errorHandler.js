@@ -1,3 +1,4 @@
+const multer = require('multer');
 const ClientError = require('../exceptions/ClientError');
 const { failed } = require('../utils/response');
 
@@ -16,6 +17,14 @@ const errorHandler = (err, req, res, next) => {
 
   if (err instanceof ClientError) {
     return failed(res, { statusCode: err.statusCode, message: err.message });
+  }
+
+  if (err instanceof multer.MulterError) {
+    const message = err.code === 'LIMIT_FILE_SIZE'
+      ? 'Ukuran berkas maksimal 5 MB'
+      : err.message;
+
+    return failed(res, { statusCode: 400, message });
   }
 
   console.error(err);
