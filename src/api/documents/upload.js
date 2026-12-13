@@ -34,7 +34,10 @@ const upload = multer({
   },
 });
 
+const storedFilePath = (filename) => path.join(uploadDirectory, path.basename(filename));
+
 module.exports = {
   upload,
   uploadDirectory,
+  storedFilePath,
 };
