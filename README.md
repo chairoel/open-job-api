@@ -1,15 +1,18 @@
-# OpenJob API
+# Panduan menjalankan OpenJob API
 
-RESTful API lowongan kerja (OpenJob) versi 1.
+API lowongan kerja OpenJob. Versi 2 memakai PostgreSQL, Redis, RabbitMQ, dan SMTP. Perintah di bawah dijalankan dari folder `openjob-api`.
 
-## Prasyarat
+## Yang perlu terpasang
 
 - Node.js 22 LTS
 - PostgreSQL
+- Redis di port `6379`
+- RabbitMQ di port `5672`
+- Akun SMTP untuk Nodemailer, misalnya Ethereal atau Mailtrap
 
-## Variabel environment
+## 1. Isi environment
 
-Salin `.env.example` menjadi `.env`, lalu isi nilainya.
+Salin `.env.example` menjadi `.env`, lalu isi nilainya. Jangan menulis password di kode.
 
 ```env
 PGUSER=
@@ -23,37 +26,101 @@ PORT=3000
 
 ACCESS_TOKEN_KEY=
 REFRESH_TOKEN_KEY=
+
+REDIS_HOST=redis://localhost:6379
+
+RABBITMQ_HOST=localhost
+RABBITMQ_PORT=5672
+RABBITMQ_USER=
+RABBITMQ_PASSWORD=
+
+MAIL_HOST=
+MAIL_PORT=
+MAIL_USER=
+MAIL_PASSWORD=
 ```
 
-`pg` dan `node-pg-migrate` membaca `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `PGHOST`, dan `PGPORT`. Server membaca `HOST` dan `PORT`. Access token memakai `ACCESS_TOKEN_KEY` (berlaku 3 jam). Refresh token memakai `REFRESH_TOKEN_KEY` dan disimpan di database.
+`PGDATABASE` harus sama dengan nama database yang dibuat. `ACCESS_TOKEN_KEY` dipakai access token (berlaku 3 jam). `REFRESH_TOKEN_KEY` dipakai refresh token. `REDIS_HOST` berisi URL Redis. Kredensial RabbitMQ dan SMTP hanya dibaca dari variabel di atas.
 
-Buat database kosong dengan nama yang sama dengan `PGDATABASE`.
+## 2. Database
+
+Buat database kosong.
 
 ```sql
 CREATE DATABASE openjob;
 ```
 
-## Migrasi
+Pasang dependensi, lalu naikkan migrasi.
 
 ```bash
 npm install
 npm run migrate up
 ```
 
-Membuat berkas migrasi baru:
-
-```bash
-npm run migrate create nama-migrasi
-```
-
-Mengembalikan seluruh migrasi:
+Untuk mengembalikan seluruh migrasi:
 
 ```bash
 npm run migrate down 0
 ```
 
-## Menjalankan server
+## 3. Redis dan RabbitMQ
+
+Contoh dengan Docker. User dan password RabbitMQ harus sama dengan `RABBITMQ_USER` dan `RABBITMQ_PASSWORD` di `.env`.
+
+```bash
+docker start openjob-redis openjob-rabbitmq
+```
+
+Jika kedua container belum ada:
+
+```bash
+docker run -d --name openjob-redis --restart unless-stopped -p 6379:6379 redis:7-alpine
+
+docker run -d --name openjob-rabbitmq --restart unless-stopped \
+  -p 5672:5672 -p 15672:15672 \
+  -e RABBITMQ_DEFAULT_USER=openjob \
+  -e RABBITMQ_DEFAULT_PASS=openjob \
+  rabbitmq:3-management-alpine
+```
+
+Antarmuka RabbitMQ ada di `http://localhost:15672`.
+
+## 4. Jalankan dua proses
+
+Buka dua terminal. Consumer harus hidup sebelum permintaan lamaran yang perlu mengirim email.
+
+Terminal pertama:
+
+```bash
+npm run start:consumer
+```
+
+Tunggu tulisan `Consumer menunggu antrean openjob.applications`.
+
+Terminal kedua:
 
 ```bash
 npm run start:dev
 ```
+
+Server menulis `Server berjalan pada http://localhost:3000`. Buka alamat itu, bukan `http://127.0.0.1:3000`, karena `HOST=localhost` pada Node di macOS mendengarkan IPv6.
+
+## 5. Menguji
+
+Pilih environment Postman `OpenJob API` dengan `port` = `3000`. Kosongkan database uji, reset environment, lalu jalankan Redis, RabbitMQ, consumer, dan server sebelum collection runner.
+
+Folder Documents dijalankan manual. Lampirkan PDF sungguhan pada request PDF valid, dan berkas non-PDF pada request non-PDF. Jangan ikutkan folder itu di Collection Runner.
+
+Folder Cache dijalankan sesudah Users, Companies, dan Jobs dalam satu run, karena folder itu memakai id yang disimpan folder sebelumnya.
+
+Folder RabbitMQ membuat pemilik, pelamar, perusahaan, dan lowongan sendiri. Consumer harus sudah menyala sebelum request lamar.
+
+## 6. Mematikan
+
+Hentikan kedua proses Node dengan Ctrl+C di masing-masing terminal.
+
+```bash
+docker stop openjob-redis openjob-rabbitmq
+```
+
+Perintah itu hanya menghentikan container OpenJob. Container proyek lain tidak ikut berhenti.
