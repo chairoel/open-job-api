@@ -14,7 +14,7 @@ class CompaniesHandler {
   }
 
   async postCompanyHandler(req, res) {
-    const id = await this._service.addCompany(req.body);
+    const id = await this._service.addCompany(req.body, req.auth.id);
     await this._cacheService.delete(this._cacheService.companyKey(id));
 
     return success(res, {

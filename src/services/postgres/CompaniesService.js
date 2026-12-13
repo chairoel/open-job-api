@@ -8,13 +8,13 @@ class CompaniesService {
     this._pool = pool;
   }
 
-  async addCompany({ name, location, description = null }) {
+  async addCompany({ name, location, description = null }, ownerId) {
     const id = `company-${nanoid(16)}`;
     const result = await this._pool.query({
-      text: `INSERT INTO companies (id, name, location, description)
-             VALUES ($1, $2, $3, $4)
+      text: `INSERT INTO companies (id, name, location, description, owner_id)
+             VALUES ($1, $2, $3, $4, $5)
              RETURNING id`,
-      values: [id, name, location, description],
+      values: [id, name, location, description, ownerId],
     });
 
     if (!result.rows.length) {
