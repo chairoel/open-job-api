@@ -18,7 +18,7 @@ class ApplicationsService {
       const result = await this._pool.query({
         text: `INSERT INTO applications (id, user_id, job_id, status)
                VALUES ($1, $2, $3, $4)
-               RETURNING id`,
+               RETURNING id, user_id, job_id, status`,
         values: [id, user_id, job_id, status],
       });
 
@@ -26,10 +26,14 @@ class ApplicationsService {
         throw new InvariantError('Lamaran gagal ditambahkan');
       }
 
-      return result.rows[0].id;
+      return result.rows[0];
     } catch (error) {
       if (error instanceof ClientError) {
         throw error;
+      }
+
+      if (error.code === '23505') {
+        throw new InvariantError('Lamaran untuk lowongan ini sudah ada');
       }
 
       if (error.code === '23503') {

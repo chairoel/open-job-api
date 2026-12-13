@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "start:dev": "nodemon ./src/server.js",
+    "start:consumer": "node ./src/consumer.js",
     "migrate": "node-pg-migrate -f node-pg-migrate-config.js"
   },
   "engines": {

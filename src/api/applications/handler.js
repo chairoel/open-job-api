@@ -2,9 +2,10 @@ const { success } = require('../../utils/response');
 const cachedResponse = require('../../utils/cachedResponse');
 
 class ApplicationsHandler {
-  constructor(service, cacheService) {
+  constructor(service, cacheService, producer) {
     this._service = service;
     this._cacheService = cacheService;
+    this._producer = producer;
 
     this.postApplicationHandler = this.postApplicationHandler.bind(this);
     this.getApplicationsHandler = this.getApplicationsHandler.bind(this);
@@ -16,15 +17,21 @@ class ApplicationsHandler {
   }
 
   async postApplicationHandler(req, res) {
-    const id = await this._service.addApplication(req.body);
+    const application = await this._service.addApplication(req.body);
     await this._cacheService.delete(
-      this._cacheService.applicationsByUserKey(req.body.user_id),
-      this._cacheService.applicationsByJobKey(req.body.job_id),
+      this._cacheService.applicationsByUserKey(application.user_id),
+      this._cacheService.applicationsByJobKey(application.job_id),
     );
+    await this._producer.publishApplicationCreated(application.id);
 
     return success(res, {
       statusCode: 201,
-      data: { id },
+      data: {
+        id: application.id,
+        user_id: application.user_id,
+        job_id: application.job_id,
+        status: application.status,
+      },
     });
   }
 
