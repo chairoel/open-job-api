@@ -17,6 +17,46 @@ class CacheService {
     return `companies:${id}`;
   }
 
+  userKey(id) {
+    return `users:${id}`;
+  }
+
+  applicationKey(id) {
+    return `applications:${id}`;
+  }
+
+  applicationsByUserKey(userId) {
+    return `applications:user:${userId}`;
+  }
+
+  applicationsByJobKey(jobId) {
+    return `applications:job:${jobId}`;
+  }
+
+  bookmarksKey(userId) {
+    return `bookmarks:${userId}`;
+  }
+
+  userKey(id) {
+    return `users:${id}`;
+  }
+
+  applicationKey(id) {
+    return `applications:${id}`;
+  }
+
+  applicationsByUserKey(userId) {
+    return `applications:user:${userId}`;
+  }
+
+  applicationsByJobKey(jobId) {
+    return `applications:job:${jobId}`;
+  }
+
+  bookmarksKey(userId) {
+    return `bookmarks:${userId}`;
+  }
+
   async connect() {
     if (this._client.isOpen) {
       return;
@@ -50,9 +90,19 @@ class CacheService {
     });
   }
 
-  async delete(key) {
+  async delete(...keys) {
+    const names = keys.flat().filter(Boolean);
+
+    if (names.length === 0) {
+      return;
+    }
+
     await this.connect();
-    await this._client.del(key);
+    await this._client.del(names);
+  }
+
+  async deleteMany(keys) {
+    await Promise.all(keys.map((key) => this.delete(key)));
   }
 
   async disconnect() {

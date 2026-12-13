@@ -1,4 +1,5 @@
 const { success } = require('../../utils/response');
+const cachedResponse = require('../../utils/cachedResponse');
 
 class CompaniesHandler {
   constructor(service, cacheService) {
@@ -14,6 +15,7 @@ class CompaniesHandler {
 
   async postCompanyHandler(req, res) {
     const id = await this._service.addCompany(req.body);
+    await this._cacheService.delete(this._cacheService.companyKey(id));
 
     return success(res, {
       statusCode: 201,
@@ -29,28 +31,22 @@ class CompaniesHandler {
 
   async getCompanyByIdHandler(req, res) {
     const cacheKey = this._cacheService.companyKey(req.params.id);
-    const cached = await this._cacheService.get(cacheKey);
 
-    if (cached) {
-      res.set('X-Data-Source', 'cache');
-      return success(res, { data: cached });
-    }
-
-    const company = await this._service.getCompanyById(req.params.id);
-    await this._cacheService.set(cacheKey, company);
-    res.set('X-Data-Source', 'database');
-
-    return success(res, { data: company });
+    return cachedResponse(res, this._cacheService, cacheKey, () => (
+      this._service.getCompanyById(req.params.id)
+    ));
   }
 
   async putCompanyHandler(req, res) {
     await this._service.editCompany(req.params.id, req.body);
+    await this._cacheService.delete(this._cacheService.companyKey(req.params.id));
 
     return success(res, { message: 'Perusahaan berhasil diperbarui' });
   }
 
   async deleteCompanyHandler(req, res) {
     await this._service.deleteCompany(req.params.id);
+    await this._cacheService.delete(this._cacheService.companyKey(req.params.id));
 
     return success(res, { message: 'Perusahaan berhasil dihapus' });
   }

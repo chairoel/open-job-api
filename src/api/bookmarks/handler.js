@@ -1,8 +1,10 @@
 const { success } = require('../../utils/response');
+const cachedResponse = require('../../utils/cachedResponse');
 
 class BookmarksHandler {
-  constructor(service) {
+  constructor(service, cacheService) {
     this._service = service;
+    this._cacheService = cacheService;
 
     this.postBookmarkHandler = this.postBookmarkHandler.bind(this);
     this.getBookmarkByIdHandler = this.getBookmarkByIdHandler.bind(this);
@@ -15,6 +17,7 @@ class BookmarksHandler {
       userId: req.auth.id,
       jobId: req.params.jobId,
     });
+    await this._cacheService.delete(this._cacheService.bookmarksKey(req.auth.id));
 
     return success(res, {
       statusCode: 201,
@@ -34,14 +37,17 @@ class BookmarksHandler {
 
   async deleteBookmarkHandler(req, res) {
     await this._service.deleteBookmarkByUserAndJob(req.auth.id, req.params.jobId);
+    await this._cacheService.delete(this._cacheService.bookmarksKey(req.auth.id));
 
     return success(res, { message: 'Bookmark berhasil dihapus' });
   }
 
   async getBookmarksHandler(req, res) {
-    const bookmarks = await this._service.getBookmarksByUserId(req.auth.id);
+    const cacheKey = this._cacheService.bookmarksKey(req.auth.id);
 
-    return success(res, { data: { bookmarks } });
+    return cachedResponse(res, this._cacheService, cacheKey, async () => ({
+      bookmarks: await this._service.getBookmarksByUserId(req.auth.id),
+    }));
   }
 }
 

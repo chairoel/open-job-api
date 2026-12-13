@@ -1,8 +1,10 @@
 const { success } = require('../../utils/response');
+const cachedResponse = require('../../utils/cachedResponse');
 
 class ApplicationsHandler {
-  constructor(service) {
+  constructor(service, cacheService) {
     this._service = service;
+    this._cacheService = cacheService;
 
     this.postApplicationHandler = this.postApplicationHandler.bind(this);
     this.getApplicationsHandler = this.getApplicationsHandler.bind(this);
@@ -15,6 +17,10 @@ class ApplicationsHandler {
 
   async postApplicationHandler(req, res) {
     const id = await this._service.addApplication(req.body);
+    await this._cacheService.delete(
+      this._cacheService.applicationsByUserKey(req.body.user_id),
+      this._cacheService.applicationsByJobKey(req.body.job_id),
+    );
 
     return success(res, {
       statusCode: 201,
@@ -29,31 +35,49 @@ class ApplicationsHandler {
   }
 
   async getApplicationsByUserHandler(req, res) {
-    const applications = await this._service.getApplicationsByUserId(req.params.userId);
+    const cacheKey = this._cacheService.applicationsByUserKey(req.params.userId);
 
-    return success(res, { data: { applications } });
+    return cachedResponse(res, this._cacheService, cacheKey, async () => ({
+      applications: await this._service.getApplicationsByUserId(req.params.userId),
+    }));
   }
 
   async getApplicationsByJobHandler(req, res) {
-    const applications = await this._service.getApplicationsByJobId(req.params.jobId);
+    const cacheKey = this._cacheService.applicationsByJobKey(req.params.jobId);
 
-    return success(res, { data: { applications } });
+    return cachedResponse(res, this._cacheService, cacheKey, async () => ({
+      applications: await this._service.getApplicationsByJobId(req.params.jobId),
+    }));
   }
 
   async getApplicationByIdHandler(req, res) {
-    const application = await this._service.getApplicationById(req.params.id);
+    const cacheKey = this._cacheService.applicationKey(req.params.id);
 
-    return success(res, { data: application });
+    return cachedResponse(res, this._cacheService, cacheKey, () => (
+      this._service.getApplicationById(req.params.id)
+    ));
+  }
+
+  async _forgetApplication(application) {
+    await this._cacheService.delete(
+      this._cacheService.applicationKey(application.id),
+      this._cacheService.applicationsByUserKey(application.user_id),
+      this._cacheService.applicationsByJobKey(application.job_id),
+    );
   }
 
   async putApplicationHandler(req, res) {
+    const current = await this._service.getApplicationById(req.params.id);
     await this._service.editApplication(req.params.id, req.body);
+    await this._forgetApplication(current);
 
     return success(res, { message: 'Lamaran berhasil diperbarui' });
   }
 
   async deleteApplicationHandler(req, res) {
+    const current = await this._service.getApplicationById(req.params.id);
     await this._service.deleteApplication(req.params.id);
+    await this._forgetApplication(current);
 
     return success(res, { message: 'Lamaran berhasil dihapus' });
   }
