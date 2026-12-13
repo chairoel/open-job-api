@@ -1,8 +1,9 @@
 const { success } = require('../../utils/response');
 
 class CompaniesHandler {
-  constructor(service) {
+  constructor(service, cacheService) {
     this._service = service;
+    this._cacheService = cacheService;
 
     this.postCompanyHandler = this.postCompanyHandler.bind(this);
     this.getCompaniesHandler = this.getCompaniesHandler.bind(this);
@@ -27,7 +28,17 @@ class CompaniesHandler {
   }
 
   async getCompanyByIdHandler(req, res) {
+    const cacheKey = this._cacheService.companyKey(req.params.id);
+    const cached = await this._cacheService.get(cacheKey);
+
+    if (cached) {
+      res.set('X-Data-Source', 'cache');
+      return success(res, { data: cached });
+    }
+
     const company = await this._service.getCompanyById(req.params.id);
+    await this._cacheService.set(cacheKey, company);
+    res.set('X-Data-Source', 'database');
 
     return success(res, { data: company });
   }
