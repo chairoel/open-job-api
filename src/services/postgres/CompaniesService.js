@@ -26,7 +26,7 @@ class CompaniesService {
 
   async getCompanies() {
     const result = await this._pool.query({
-      text: `SELECT id, name, location, description
+      text: `SELECT id, name, location, description, created_at, updated_at
              FROM companies
              ORDER BY name ASC`,
     });
@@ -52,7 +52,7 @@ class CompaniesService {
   async editCompany(id, { name, location, description = null }) {
     const result = await this._pool.query({
       text: `UPDATE companies
-             SET name = $1, location = $2, description = $3
+             SET name = $1, location = $2, description = $3, updated_at = current_timestamp
              WHERE id = $4`,
       values: [name, location, description, id],
     });

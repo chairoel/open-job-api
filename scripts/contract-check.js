@@ -176,10 +176,20 @@ const run = async () => {
   const companies = await request('GET', '/companies');
   expectStatus(companies, 200, 'GET /companies');
   assert(Array.isArray(companies.json.data.companies) && companies.json.data.companies.length >= 1, 'data.companies');
+  const listedCompany = companies.json.data.companies.find((item) => item.id === companyId);
+  assert(
+    listedCompany
+    && Object.keys(listedCompany).sort().join() === ['created_at', 'description', 'id', 'location', 'name', 'updated_at'].join(),
+    'daftar perusahaan punya 6 kunci',
+  );
 
   const company = await request('GET', `/companies/${companyId}`);
   expectStatus(company, 200, 'GET /companies/:id');
   assert(company.json.data.id === companyId && company.json.data.name === 'Tech Corp Indonesia', 'nama perusahaan sebelum update');
+  assert(
+    Object.keys(company.json.data).sort().join() === ['description', 'id', 'location', 'name'].join(),
+    'detail perusahaan tetap 4 kunci',
+  );
 
   const missingCompany = await request('GET', '/companies/xxx');
   expectStatus(missingCompany, 404, 'GET company xxx');

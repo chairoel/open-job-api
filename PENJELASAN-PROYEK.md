@@ -72,7 +72,7 @@ flowchart TD
   jobs -->|di-bookmark| bookmarks
 ```
 
-`owner_id` diisi dari pengguna yang login saat perusahaan dibuat. Kolom itu boleh kosong untuk baris lama. Respons `GET /companies/:id` tetap hanya `id`, `name`, `location`, dan `description`, jadi `owner_id` tidak ikut keluar. Tanggal lamaran ada di `applications.created_at` dan diisi database, bukan dikirim klien.
+`owner_id` diisi dari pengguna yang login saat perusahaan dibuat. Kolom itu boleh kosong untuk baris lama. Respons `GET /companies/:id` tetap hanya `id`, `name`, `location`, dan `description`, jadi `owner_id` tidak ikut keluar. Daftar `GET /companies` menambah `created_at` dan `updated_at`, sehingga satu objek perusahaan di daftar punya enam kunci. Tanggal lamaran ada di `applications.created_at` dan diisi database, bukan dikirim klien.
 
 ## Versi 1: sumber daya dan login
 
