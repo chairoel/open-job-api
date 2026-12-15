@@ -53,6 +53,38 @@ class BookmarksService {
     }
   }
 
+  async getBookmarkListByUserId(userId) {
+    const result = await this._pool.query({
+      text: `SELECT bookmarks.id,
+                    bookmarks.user_id,
+                    bookmarks.job_id,
+                    jobs.company_id,
+                    jobs.category_id,
+                    jobs.title AS job_title,
+                    jobs.description AS job_description,
+                    jobs.job_type,
+                    jobs.experience_level,
+                    jobs.location_type,
+                    jobs.location_city,
+                    jobs.salary_min,
+                    jobs.salary_max,
+                    jobs.is_salary_visible,
+                    jobs.status AS job_status,
+                    companies.name AS company_name,
+                    companies.location AS company_location,
+                    categories.name AS category_name
+             FROM bookmarks
+             INNER JOIN jobs ON jobs.id = bookmarks.job_id
+             INNER JOIN companies ON companies.id = jobs.company_id
+             INNER JOIN categories ON categories.id = jobs.category_id
+             WHERE bookmarks.user_id = $1
+             ORDER BY bookmarks.id ASC`,
+      values: [userId],
+    });
+
+    return result.rows;
+  }
+
   async getBookmarksByUserId(userId) {
     const result = await this._pool.query({
       text: `SELECT ${BOOKMARK_COLUMNS}

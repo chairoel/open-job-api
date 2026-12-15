@@ -416,6 +416,8 @@ const run = async () => {
   const bookmarks = await request('GET', '/bookmarks', { token: accessToken });
   expectStatus(bookmarks, 200, 'GET /bookmarks');
   assert(bookmarks.json.data.bookmarks.some((item) => item.id === bookmarkId && item.user_id === userId && item.job_id === jobId), 'data.bookmarks');
+  const listedBookmark = bookmarks.json.data.bookmarks.find((item) => item.id === bookmarkId);
+  assert(listedBookmark && Object.keys(listedBookmark).length === 18, 'daftar bookmark 18 kunci');
 
   const bookmark = await request('GET', `/jobs/${jobId}/bookmark/${bookmarkId}`, { token: accessToken });
   expectStatus(bookmark, 200, 'GET bookmark detail');
@@ -437,6 +439,7 @@ const run = async () => {
   const profileBookmarks = await request('GET', '/profile/bookmarks', { token: accessToken });
   expectStatus(profileBookmarks, 200, 'GET /profile/bookmarks');
   assert(profileBookmarks.json.data.bookmarks.every((item) => item.user_id === userId), 'bookmark milik user login');
+  assert(profileBookmarks.json.data.bookmarks.every((item) => Object.keys(item).length === 3), 'bookmark profil tetap 3 kunci');
 
   const logoutMissingBody = await request('DELETE', '/authentications', {
     token: accessToken,

@@ -46,7 +46,7 @@ class BookmarksHandler {
     const cacheKey = this._cacheService.bookmarksKey(req.auth.id);
 
     return cachedResponse(res, this._cacheService, cacheKey, async () => ({
-      bookmarks: await this._service.getBookmarksByUserId(req.auth.id),
+      bookmarks: await this._service.getBookmarkListByUserId(req.auth.id),
     }));
   }
 }
