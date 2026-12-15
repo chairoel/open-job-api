@@ -6,7 +6,7 @@ Cara menyalakan proyek ada di `README.md`. Berkas ini menjelaskan alur dan hal y
 
 ## Bagian-bagiannya
 
-API dan consumer adalah dua proses Node.js yang terpisah. API menerima permintaan HTTP. Consumer hanya membaca antrean dan mengirim email. Keduanya membaca database yang sama, tetapi consumer tidak ikut menjawab permintaan HTTP.
+API dan consumer adalah dua proyek Node.js yang terpisah. API ada di folder ini. Consumer ada di `openjob-consumer`, dengan `package.json` sendiri, dan tidak mengimpor berkas API. API menerima permintaan HTTP. Consumer hanya membaca antrean dan mengirim email. Keduanya membaca database yang sama, tetapi consumer tidak ikut menjawab permintaan HTTP.
 
 ```mermaid
 flowchart LR
@@ -182,7 +182,7 @@ Consumer harus sudah jalan sebelum lamaran dibuat. Kalau pengiriman email dilaku
 
 ## Yang perlu dipahami
 
-- Dua proses: `npm run start:dev` untuk API dan `npm run start:consumer` untuk email. RabbitMQ hanya mengantar `application_id`.
+- Dua proyek: `npm run start:dev` di `openjob-api` untuk API, dan `npm start` di `openjob-consumer` untuk email. RabbitMQ hanya mengantar `application_id`.
 - Kepemilikan perusahaan diambil dari token, bukan dari body. Body `POST /companies` tetap nama, lokasi, dan deskripsi.
 - Pesan antrean tidak boleh berisi data email. Kalau berisi, tes bisa lulus bentuk pesannya tetapi gagal pada aturan sumber data.
 - Lamaran kedua untuk pengguna dan lowongan yang sama ditolak database lewat unique constraint, lalu API membalas 400. Pesan kedua tidak dikirim.

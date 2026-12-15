@@ -1,6 +1,6 @@
 # Panduan menjalankan OpenJob API
 
-API lowongan kerja OpenJob. Versi 2 memakai PostgreSQL, Redis, RabbitMQ, dan SMTP. Perintah di bawah dijalankan dari folder `openjob-api`.
+API lowongan kerja OpenJob. Versi 2 memakai PostgreSQL, Redis, dan RabbitMQ. Email dikirim oleh proyek terpisah `openjob-consumer`, bukan oleh proses API ini. Perintah di bawah dijalankan dari folder `openjob-api`.
 
 ## Yang perlu terpasang
 
@@ -8,7 +8,7 @@ API lowongan kerja OpenJob. Versi 2 memakai PostgreSQL, Redis, RabbitMQ, dan SMT
 - PostgreSQL
 - Redis di port `6379`
 - RabbitMQ di port `5672`
-- Akun SMTP untuk Nodemailer, misalnya Ethereal atau Mailtrap
+- Proyek `openjob-consumer` untuk email. SMTP diatur di sana.
 
 ## 1. Isi environment
 
@@ -33,14 +33,9 @@ RABBITMQ_HOST=localhost
 RABBITMQ_PORT=5672
 RABBITMQ_USER=
 RABBITMQ_PASSWORD=
-
-MAIL_HOST=
-MAIL_PORT=
-MAIL_USER=
-MAIL_PASSWORD=
 ```
 
-`PGDATABASE` harus sama dengan nama database yang dibuat. `ACCESS_TOKEN_KEY` dipakai access token (berlaku 3 jam). `REFRESH_TOKEN_KEY` dipakai refresh token. `REDIS_HOST` berisi URL Redis. Kredensial RabbitMQ dan SMTP hanya dibaca dari variabel di atas.
+`PGDATABASE` harus sama dengan nama database yang dibuat. `ACCESS_TOKEN_KEY` dipakai access token (berlaku 3 jam). `REFRESH_TOKEN_KEY` dipakai refresh token. `REDIS_HOST` berisi URL Redis. Kredensial RabbitMQ hanya dibaca dari variabel di atas. Variabel SMTP ada di `.env` proyek `openjob-consumer`.
 
 ## 2. Database
 
@@ -85,19 +80,19 @@ docker run -d --name openjob-rabbitmq --restart unless-stopped \
 
 Antarmuka RabbitMQ ada di `http://localhost:15672`.
 
-## 4. Jalankan dua proses
+## 4. Jalankan API dan consumer
 
 Buka dua terminal. Consumer harus hidup sebelum permintaan lamaran yang perlu mengirim email.
 
-Terminal pertama:
+Terminal pertama, dari folder `openjob-consumer`:
 
 ```bash
-npm run start:consumer
+npm start
 ```
 
 Tunggu tulisan `Consumer menunggu antrean openjob.applications`.
 
-Terminal kedua:
+Terminal kedua, dari folder `openjob-api`:
 
 ```bash
 npm run start:dev

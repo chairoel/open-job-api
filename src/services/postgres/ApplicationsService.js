@@ -52,28 +52,6 @@ class ApplicationsService {
     return result.rows;
   }
 
-  async getApplicationNotificationById(id) {
-    const result = await this._pool.query({
-      text: `SELECT applicant.email AS applicant_email,
-                    applicant.name AS applicant_name,
-                    to_char(applications.created_at, 'YYYY-MM-DD HH24:MI:SS') AS applied_at,
-                    owner.email AS owner_email
-             FROM applications
-             INNER JOIN users AS applicant ON applicant.id = applications.user_id
-             INNER JOIN jobs ON jobs.id = applications.job_id
-             INNER JOIN companies ON companies.id = jobs.company_id
-             INNER JOIN users AS owner ON owner.id = companies.owner_id
-             WHERE applications.id = $1`,
-      values: [id],
-    });
-
-    if (!result.rows.length) {
-      return null;
-    }
-
-    return result.rows[0];
-  }
-
   async getApplicationById(id) {
     const result = await this._pool.query({
       text: `SELECT ${APPLICATION_COLUMNS} FROM applications WHERE id = $1`,
