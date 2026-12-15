@@ -18,7 +18,7 @@ class ProfileHandler {
   }
 
   async getProfileApplicationsHandler(req, res) {
-    const applications = await this._applicationsService.getApplicationsByUserId(req.auth.id);
+    const applications = await this._applicationsService.getProfileApplications(req.auth.id);
 
     return success(res, { data: { applications } });
   }

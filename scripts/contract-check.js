@@ -435,6 +435,8 @@ const run = async () => {
   const profileApplications = await request('GET', '/profile/applications', { token: accessToken });
   expectStatus(profileApplications, 200, 'GET /profile/applications');
   assert(profileApplications.json.data.applications.every((item) => item.user_id === userId), 'lamaran milik user login');
+  const profileApplication = profileApplications.json.data.applications.find((item) => item.id === applicationId);
+  assert(profileApplication && Object.keys(profileApplication).length === 15, 'lamaran profil 15 kunci');
 
   const profileBookmarks = await request('GET', '/profile/bookmarks', { token: accessToken });
   expectStatus(profileBookmarks, 200, 'GET /profile/bookmarks');
