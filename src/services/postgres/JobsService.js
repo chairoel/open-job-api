@@ -21,6 +21,22 @@ const JOB_COLUMNS = `
   companies.name AS company_name
 `;
 
+const JOB_LIST_COLUMNS = `
+  jobs.id,
+  jobs.company_id,
+  jobs.category_id,
+  jobs.title,
+  jobs.description,
+  jobs.job_type,
+  jobs.experience_level,
+  jobs.location_type,
+  jobs.location_city,
+  jobs.salary_min,
+  jobs.salary_max,
+  jobs.status,
+  companies.name AS company_name
+`;
+
 const JOB_FROM = `
   FROM jobs
   INNER JOIN companies ON companies.id = jobs.company_id
@@ -110,7 +126,7 @@ class JobsService {
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const result = await this._pool.query({
-      text: `SELECT ${JOB_COLUMNS} ${JOB_FROM} ${where} ORDER BY jobs.title ASC`,
+      text: `SELECT ${JOB_LIST_COLUMNS} ${JOB_FROM} ${where} ORDER BY jobs.title ASC`,
       values,
     });
 

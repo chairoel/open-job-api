@@ -304,10 +304,19 @@ const run = async () => {
   const jobs = await request('GET', '/jobs');
   expectStatus(jobs, 200, 'GET /jobs');
   assert(jobs.json.data.jobs.some((job) => job.title === 'Senior Backend Developer' && job.company_name === 'Tech Corp Updated' && job.company_id === companyId && job.category_id === categoryId), 'list job punya title, company_id, category_id, company_name');
+  const listedJob = jobs.json.data.jobs.find((item) => item.id === jobId);
+  assert(
+    listedJob
+    && Object.keys(listedJob).length === 13
+    && listedJob.is_salary_visible === undefined
+    && listedJob.company_name,
+    'daftar lowongan 13 kunci',
+  );
 
   const job = await request('GET', `/jobs/${jobId}`);
   expectStatus(job, 200, 'GET /jobs/:id');
   assert(job.json.data.id === jobId && job.json.data.title === 'Senior Backend Developer', 'title sebelum update');
+  assert(Object.keys(job.json.data).length === 14 && job.json.data.is_salary_visible === true, 'detail lowongan tetap 14 kunci');
   expectStatus(await request('GET', '/jobs/xxx'), 404, 'GET job xxx');
 
   const byCompany = await request('GET', `/jobs/company/${companyId}`);
