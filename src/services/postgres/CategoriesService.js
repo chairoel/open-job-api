@@ -24,7 +24,9 @@ class CategoriesService {
 
   async getCategories() {
     const result = await this._pool.query({
-      text: 'SELECT id, name FROM categories ORDER BY name ASC',
+      text: `SELECT id, name, created_at, updated_at
+             FROM categories
+             ORDER BY name ASC`,
     });
 
     return result.rows;
@@ -45,7 +47,9 @@ class CategoriesService {
 
   async editCategory(id, { name }) {
     const result = await this._pool.query({
-      text: 'UPDATE categories SET name = $1 WHERE id = $2',
+      text: `UPDATE categories
+             SET name = $1, updated_at = current_timestamp
+             WHERE id = $2`,
       values: [name, id],
     });
 

@@ -223,10 +223,20 @@ const run = async () => {
   const categories = await request('GET', '/categories');
   expectStatus(categories, 200, 'GET /categories');
   assert(Array.isArray(categories.json.data.categories), 'data.categories');
+  const listedCategory = categories.json.data.categories.find((item) => item.id === categoryId);
+  assert(
+    listedCategory
+    && Object.keys(listedCategory).sort().join() === ['created_at', 'id', 'name', 'updated_at'].join(),
+    'daftar kategori punya 4 kunci',
+  );
 
   const category = await request('GET', `/categories/${categoryId}`);
   expectStatus(category, 200, 'GET /categories/:id');
   assert(category.json.data.name === 'Software Engineering', 'nama kategori sebelum update');
+  assert(
+    Object.keys(category.json.data).sort().join() === ['id', 'name'].join(),
+    'detail kategori tetap 2 kunci',
+  );
   expectStatus(await request('GET', '/categories/xxx'), 404, 'GET category xxx');
 
   const otherCompany = await request('POST', '/companies', {
