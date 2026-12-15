@@ -46,7 +46,25 @@ class ApplicationsService {
 
   async getApplications() {
     const result = await this._pool.query({
-      text: `SELECT ${APPLICATION_COLUMNS} FROM applications ORDER BY id ASC`,
+      text: `SELECT applications.id,
+                    applications.user_id,
+                    applications.job_id,
+                    applications.status,
+                    applications.created_at,
+                    users.name AS user_name,
+                    users.email AS user_email,
+                    jobs.title AS job_title,
+                    jobs.job_type,
+                    jobs.company_id,
+                    jobs.category_id,
+                    companies.name AS company_name,
+                    categories.name AS category_name
+             FROM applications
+             INNER JOIN users ON users.id = applications.user_id
+             INNER JOIN jobs ON jobs.id = applications.job_id
+             INNER JOIN companies ON companies.id = jobs.company_id
+             INNER JOIN categories ON categories.id = jobs.category_id
+             ORDER BY applications.id ASC`,
     });
 
     return result.rows;

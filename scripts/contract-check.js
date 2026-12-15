@@ -378,9 +378,12 @@ const run = async () => {
   const applications = await request('GET', '/applications', { token: accessToken });
   expectStatus(applications, 200, 'GET /applications');
   assert(applications.json.data.applications.some((item) => item.user_id === userId && item.job_id === jobId), 'data.applications berisi user_id dan job_id');
+  const listedApplication = applications.json.data.applications.find((item) => item.id === applicationId);
+  assert(listedApplication && Object.keys(listedApplication).length === 13, 'daftar lamaran 13 kunci');
 
   const oneApplication = await request('GET', `/applications/${applicationId}`, { token: accessToken });
   expectStatus(oneApplication, 200, 'GET /applications/:id');
+  assert(Object.keys(oneApplication.json.data).length === 4 && oneApplication.json.data.status === 'pending', 'detail lamaran tetap 4 kunci');
   expectStatus(await request('GET', '/applications/xxx', { token: accessToken }), 404, 'GET application xxx');
 
   const byUser = await request('GET', `/applications/user/${userId}`, { token: accessToken });
